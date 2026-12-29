@@ -116,6 +116,7 @@
       .scorecard-header { padding: 24px 26px 18px; }
       .section-heading { gap: 16px; }
       h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 600; letter-spacing: -.035em; }
+      .scorecard-subtext { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 
       .text-button {
         padding: 7px 0;
@@ -131,7 +132,7 @@
       .table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
       table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
       th, td { padding: 13px 15px; border-bottom: 1px solid #eeebe3; }
-      th { background: #fbfaf6; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+      th { background: #fbfaf6; color: var(--muted); font-size: 15px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
       th:first-child, td:first-child { padding-left: 26px; }
       th:last-child, td:last-child { padding-right: 26px; }
 
@@ -145,7 +146,7 @@
         border-radius: 7px;
         background: transparent;
         color: var(--ink);
-        font-size: 12px;
+        font-size: 15px;
         font-weight: 750;
         letter-spacing: .03em;
         text-transform: none;
@@ -165,9 +166,9 @@
         font-size: 12px;
       }
 
-      .round-name { font-weight: 750; font-variant-numeric: tabular-nums; }
+      .round-name { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
       .score-cell { text-align: center; }
-      .dealer-cell { text-align: center; font-size: 12px; font-weight: 650; }
+      .dealer-cell { text-align: center; font-size: 15px; font-weight: 650; }
       .dealer-select {
         width: 100%;
         max-width: 140px;
@@ -177,7 +178,7 @@
         border-radius: 9px;
         background: white;
         color: var(--ink);
-        font-size: 12px;
+        font-size: 15px;
       }
 
       .score-input {
@@ -197,9 +198,6 @@
       .total-row th, .total-row td { border-bottom: 0; background: #fbfaf6; }
       .total-row th { color: var(--ink); font-size: 11px; letter-spacing: .04em; text-transform: none; }
       .total-cell { text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
-      .table-footer { display: flex; justify-content: space-between; align-items: center; padding: 17px 26px; }
-      .table-hint { color: var(--muted); font-size: 11px; }
-      .round-count { color: var(--muted); font-size: 11px; }
       .status { min-height: 19px; margin: 12px 2px 0; color: var(--muted); font-size: 11px; }
 
       @media (max-width: 700px) {
@@ -214,7 +212,6 @@
         h2 { font-size: 20px; }
         th:first-child, td:first-child { padding-left: 18px; }
         th:last-child, td:last-child { padding-right: 18px; }
-        .table-footer { padding-right: 18px; padding-left: 18px; }
       }
 
       @media (max-width: 440px) {
@@ -246,6 +243,7 @@
           <div class="section-heading">
             <div>
               <h2 id="scorecardTitle">Scorecard</h2>
+              <p class="scorecard-subtext">Enter points scored in the round</p>
             </div>
           </div>
         </header>
@@ -255,10 +253,6 @@
             <tbody id="scoreBody"></tbody>
           </table>
         </div>
-        <footer class="table-footer">
-          <span class="table-hint">Enter each player’s points for every round.</span>
-          <span class="round-count" id="roundCount">0 rounds</span>
-        </footer>
       </section>
       <p class="status" id="saveStatus" role="status" aria-live="polite"></p>
     </main>
@@ -458,7 +452,6 @@
           scoreFoot.appendChild(totalRow);
           scoreBody.parentNode.appendChild(scoreFoot);
 
-          document.getElementById("roundCount").textContent = state.rounds.length + (state.rounds.length === 1 ? " round" : " rounds");
         }
 
         function beginRename(player, heading) {
