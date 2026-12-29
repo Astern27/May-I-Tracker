@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3eb">
+    <title>May I? — Scorekeeper</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #242a24;
+        --muted: #73796f;
+        --paper: #f6f3eb;
+        --surface: #fffefa;
+        --line: #e7e2d7;
+        --green: #2f6849;
+        --green-dark: #224d36;
+        --lime: #d7ed9b;
+        --coral: #e77a5b;
+        --shadow: 0 16px 40px rgb(46 53 42 / 7%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 92% 3%, rgb(215 237 155 / 38%), transparent 26rem),
+          var(--paper);
+        color: var(--ink);
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+
+      .page {
+        width: min(1120px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 38px 0 56px;
+      }
+
+      .topbar, .brand, .actions, .section-heading {
+        display: flex;
+        align-items: center;
+      }
+
+      .topbar, .section-heading { justify-content: space-between; }
+      .brand { gap: 12px; }
+
+      .brand-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 14px;
+        background: var(--green);
+        color: white;
+        font-size: 22px;
+        transform: rotate(-5deg);
+      }
+
+      .brand-name {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -.03em;
+      }
+
+      .brand-caption {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .actions { gap: 10px; }
+
+      .button {
+        min-height: 42px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 650;
+        transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+
+      .button:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgb(36 42 36 / 9%); }
+      .button:focus-visible, input:focus-visible { outline: 3px solid rgb(47 104 73 / 35%); outline-offset: 2px; }
+
+      .button-primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      .button-primary:hover { background: var(--green-dark); }
+      .button-icon { margin-right: 7px; font-size: 16px; vertical-align: -1px; }
+
+      .scorecard {
+        overflow: hidden;
+        margin-top: 24px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .scorecard-header { padding: 24px 26px 18px; }
+      .section-heading { gap: 16px; }
+      h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 600; letter-spacing: -.035em; }
+
+      .text-button {
+        padding: 7px 0;
+        border: 0;
+        background: transparent;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .text-button:hover { color: var(--green-dark); text-decoration: underline; }
+
+      .table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+      table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
+      th, td { padding: 13px 15px; border-bottom: 1px solid #eeebe3; }
+      th { background: #fbfaf6; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+      th:first-child, td:first-child { padding-left: 26px; }
+      th:last-child, td:last-child { padding-right: 26px; }
+
+      .player-heading { min-width: 180px; }
+      .round-heading { min-width: 110px; }
+      .player-heading { min-width: 142px; text-align: center; }
+      .dealer-heading { min-width: 150px; }
+      .player-name-button {
+        padding: 5px 7px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: .03em;
+        text-transform: none;
+      }
+
+      .player-name-button:hover { background: #f0eee7; }
+      .player-name-button:focus-visible { outline: 3px solid rgb(47 104 73 / 35%); outline-offset: 2px; }
+      .rename-input {
+        width: min(120px, 100%);
+        height: 34px;
+        padding: 0 7px;
+        border: 1px solid var(--green);
+        border-radius: 8px;
+        background: white;
+        color: var(--ink);
+        text-align: center;
+        font-size: 12px;
+      }
+
+      .round-name { font-weight: 750; font-variant-numeric: tabular-nums; }
+      .score-cell { text-align: center; }
+      .dealer-cell { text-align: center; font-size: 12px; font-weight: 650; }
+      .dealer-select {
+        width: 100%;
+        max-width: 140px;
+        min-height: 36px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: white;
+        color: var(--ink);
+        font-size: 12px;
+      }
+
+      .score-input {
+        width: 82px;
+        height: 36px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--ink);
+        text-align: center;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .score-input::placeholder { color: #b2b1a8; }
+      .total-row th, .total-row td { border-bottom: 0; background: #fbfaf6; }
+      .total-row th { color: var(--ink); font-size: 11px; letter-spacing: .04em; text-transform: none; }
+      .total-cell { text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .table-footer { display: flex; justify-content: space-between; align-items: center; padding: 17px 26px; }
+      .table-hint { color: var(--muted); font-size: 11px; }
+      .round-count { color: var(--muted); font-size: 11px; }
+      .status { min-height: 19px; margin: 12px 2px 0; color: var(--muted); font-size: 11px; }
+
+      @media (max-width: 700px) {
+        .page { width: min(100% - 28px, 560px); padding-top: 22px; }
+        .topbar { align-items: flex-start; }
+        .brand-caption { font-size: 9px; }
+        .actions { gap: 6px; }
+        .actions .button { min-height: 38px; padding: 0 10px; font-size: 11px; }
+        .actions .button-icon { margin-right: 4px; }
+        .scorecard-header { padding: 20px 18px 16px; }
+        .section-heading { align-items: flex-start; }
+        h2 { font-size: 20px; }
+        th:first-child, td:first-child { padding-left: 18px; }
+        th:last-child, td:last-child { padding-right: 18px; }
+        .table-footer { padding-right: 18px; padding-left: 18px; }
+      }
+
+      @media (max-width: 440px) {
+        .brand-mark { width: 36px; height: 36px; border-radius: 12px; }
+        .brand-name { font-size: 16px; }
+        .brand-caption { letter-spacing: .08em; }
+        .actions .button { padding: 0 8px; }
+        .actions .button-icon { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand" aria-label="May I scorekeeper">
+          <div class="brand-mark" aria-hidden="true">♠</div>
+          <div>
+            <p class="brand-name">May I?</p>
+            <p class="brand-caption">A Scorekeeper</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="button" id="newGameButton" type="button"><span class="button-icon" aria-hidden="true">↻</span>New game</button>
+        </div>
+      </header>
+
+      <section class="scorecard" aria-labelledby="scorecardTitle">
+        <header class="scorecard-header">
+          <div class="section-heading">
+            <div>
+              <h2 id="scorecardTitle">Scorecard</h2>
+            </div>
+          </div>
+        </header>
+        <div class="table-scroll">
+          <table aria-label="Player scores by round">
+            <thead id="scoreHead"></thead>
+            <tbody id="scoreBody"></tbody>
+          </table>
+        </div>
+        <footer class="table-footer">
+          <span class="table-hint">Enter each player’s points for every round.</span>
+          <span class="round-count" id="roundCount">0 rounds</span>
+        </footer>
+      </section>
+      <p class="status" id="saveStatus" role="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var storageKey = "may-i-scorekeeper-v1";
+        var roundNames = ["3-3", "3-4", "4-4", "3-3-3", "3-3-4", "3-4-4", "4-4-4"];
+        var defaultPlayerNames = ["Player 1", "Player 2", "Player 3", "Player 4"];
+        var state = loadState();
+        var scoreHead = document.getElementById("scoreHead");
+        var scoreBody = document.getElementById("scoreBody");
+        var scoreFoot = document.createElement("tfoot");
+        var saveStatus = document.getElementById("saveStatus");
+
+        function makeId() {
+          return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function createPlayer(name) {
+          return { id: makeId(), name: name };
+        }
+
+        function starterState() {
+          var players = defaultPlayerNames.map(createPlayer);
+          return {
+            players: players,
+            rounds: roundNames.map(function (name) { return { id: makeId(), name: name, scores: {} }; }),
+            firstDealerId: players[0].id
+          };
+        }
+
+        function normalizeState(value) {
+          var players = defaultPlayerNames.map(function (defaultName, index) {
+            var oldPlayer = value.players[index];
+            var name = oldPlayer && typeof oldPlayer.name === "string" && oldPlayer.name.trim()
+              ? oldPlayer.name.trim().slice(0, 24)
+              : defaultName;
+            return {
+              id: oldPlayer && typeof oldPlayer.id === "string" ? oldPlayer.id : makeId(),
+              name: name
+            };
+          });
+          var rounds = roundNames.map(function (name, index) {
+            var oldRound = value.rounds[index];
+            var scores = {};
+            if (oldRound && oldRound.scores && typeof oldRound.scores === "object") {
+              players.forEach(function (player) {
+                var score = oldRound.scores[player.id];
+                if (score !== "" && score !== null && score !== undefined && Number.isFinite(Number(score))) {
+                  scores[player.id] = Number(score);
+                }
+              });
+            }
+            return {
+              id: oldRound && typeof oldRound.id === "string" ? oldRound.id : makeId(),
+              name: name,
+              scores: scores
+            };
+          });
+          var firstDealerId = players.some(function (player) {
+            return player.id === value.firstDealerId;
+          }) ? value.firstDealerId : players[0].id;
+          return { players: players, rounds: rounds, firstDealerId: firstDealerId };
+        }
+
+        function loadState() {
+          try {
+            var saved = window.localStorage.getItem(storageKey);
+            if (saved) {
+              var parsed = JSON.parse(saved);
+              if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.rounds)) {
+                return normalizeState(parsed);
+              }
+            }
+          } catch (error) {
+            // The scorecard still works for this visit when browser storage is unavailable.
+          }
+          return starterState();
+        }
+
+        function saveState() {
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(state));
+            saveStatus.textContent = "Saved on this device.";
+          } catch (error) {
+            saveStatus.textContent = "Scores are available for this visit, but could not be saved in this browser.";
+          }
+        }
+
+        function makeCell(tagName, className, text) {
+          var cell = document.createElement(tagName);
+          if (className) cell.className = className;
+          if (text !== undefined) cell.textContent = text;
+          return cell;
+        }
+
+        function render() {
+          var headRow = document.createElement("tr");
+          var roundHeader = makeCell("th", "round-heading", "Round");
+          roundHeader.scope = "col";
+          headRow.appendChild(roundHeader);
+          state.players.forEach(function (player) {
+            var heading = makeCell("th", "player-heading");
+            heading.scope = "col";
+            var nameButton = document.createElement("button");
+            nameButton.className = "player-name-button";
+            nameButton.type = "button";
+            nameButton.textContent = player.name;
+            nameButton.setAttribute("aria-label", "Rename " + player.name);
+            nameButton.title = "Click to rename";
+            nameButton.addEventListener("click", function () {
+              beginRename(player, heading);
+            });
+            heading.appendChild(nameButton);
+            headRow.appendChild(heading);
+          });
+          var dealerHeader = makeCell("th", "dealer-heading", "Dealer");
+          dealerHeader.scope = "col";
+          headRow.appendChild(dealerHeader);
+          scoreHead.replaceChildren(headRow);
+          scoreBody.replaceChildren();
+          scoreFoot.replaceChildren();
+          var totalCells = {};
+
+          var firstDealerIndex = state.players.findIndex(function (player) {
+            return player.id === state.firstDealerId;
+          });
+          if (firstDealerIndex < 0) firstDealerIndex = 0;
+
+          state.rounds.forEach(function (round, roundIndex) {
+            var row = document.createElement("tr");
+            var roundHeading = makeCell("th", "round-name", round.name);
+            roundHeading.scope = "row";
+            row.appendChild(roundHeading);
+            state.players.forEach(function (player) {
+              var scoreCell = makeCell("td", "score-cell");
+              var input = document.createElement("input");
+              input.className = "score-input";
+              input.type = "number";
+              input.step = "1";
+              input.inputMode = "numeric";
+              input.setAttribute("aria-label", player.name + ", round " + round.name + " score");
+              input.placeholder = "—";
+              input.value = round.scores[player.id] === undefined ? "" : round.scores[player.id];
+              input.addEventListener("input", function () {
+                if (input.value.trim() === "") {
+                  delete round.scores[player.id];
+                } else {
+                  round.scores[player.id] = Number(input.value);
+                }
+                totalCells[player.id].textContent = formatTotal(player.id);
+                saveState();
+              });
+              scoreCell.appendChild(input);
+              row.appendChild(scoreCell);
+            });
+            var dealerIndex = (firstDealerIndex + roundIndex) % state.players.length;
+            var dealerCell = makeCell("td", "dealer-cell");
+            if (roundIndex === 0) {
+              var dealerSelect = document.createElement("select");
+              dealerSelect.className = "dealer-select";
+              dealerSelect.setAttribute("aria-label", "Select who deals first");
+              state.players.forEach(function (player) {
+                var option = document.createElement("option");
+                option.value = player.id;
+                option.textContent = player.name;
+                dealerSelect.appendChild(option);
+              });
+              dealerSelect.value = state.firstDealerId;
+              dealerSelect.addEventListener("change", function () {
+                state.firstDealerId = dealerSelect.value;
+                render();
+                saveState();
+              });
+              dealerCell.appendChild(dealerSelect);
+            } else {
+              dealerCell.textContent = state.players[dealerIndex].name;
+            }
+            row.appendChild(dealerCell);
+            scoreBody.appendChild(row);
+          });
+
+          var totalRow = document.createElement("tr");
+          totalRow.className = "total-row";
+          var totalHeading = makeCell("th", "", "Total");
+          totalHeading.scope = "row";
+          totalRow.appendChild(totalHeading);
+          state.players.forEach(function (player) {
+            var totalCell = makeCell("td", "total-cell", formatTotal(player.id));
+            totalCells[player.id] = totalCell;
+            totalRow.appendChild(totalCell);
+          });
+          totalRow.appendChild(makeCell("td", "dealer-cell"));
+          scoreFoot.appendChild(totalRow);
+          scoreBody.parentNode.appendChild(scoreFoot);
+
+          document.getElementById("roundCount").textContent = state.rounds.length + (state.rounds.length === 1 ? " round" : " rounds");
+        }
+
+        function beginRename(player, heading) {
+          var input = document.createElement("input");
+          input.className = "rename-input";
+          input.type = "text";
+          input.maxLength = 24;
+          input.value = player.name;
+          input.setAttribute("aria-label", "Rename " + player.name);
+          heading.replaceChildren(input);
+          input.focus();
+          input.select();
+
+          var finished = false;
+          function finish(save) {
+            if (finished) return;
+            finished = true;
+            var name = input.value.trim();
+            if (save && name) player.name = name;
+            render();
+            if (save && name) saveState();
+            var nameButtons = scoreHead.querySelectorAll(".player-name-button");
+            var playerIndex = state.players.indexOf(player);
+            if (nameButtons[playerIndex]) nameButtons[playerIndex].focus();
+          }
+
+          input.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              finish(true);
+            } else if (event.key === "Escape") {
+              finish(false);
+            }
+          });
+          input.addEventListener("blur", function () { finish(true); });
+        }
+
+        function formatTotal(playerId) {
+          return state.rounds.reduce(function (sum, round) {
+            var value = Number(round.scores[playerId]);
+            return sum + (Number.isFinite(value) ? value : 0);
+          }, 0).toLocaleString();
+        }
+
+        document.getElementById("newGameButton").addEventListener("click", function () {
+          if (!window.confirm("Start a new game? This clears all scores and keeps the player names.")) return;
+          state.rounds.forEach(function (round) { round.scores = {}; });
+          render();
+          saveState();
+        });
+
+        render();
+        saveState();
+      })();
+    </script>
+  </body>
+</html>
