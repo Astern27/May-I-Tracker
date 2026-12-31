@@ -106,7 +106,7 @@
       .button-icon { margin-right: 7px; font-size: 16px; vertical-align: -1px; }
 
       .scorecard {
-        overflow: hidden;
+        overflow: clip;
         margin-top: 24px;
         border: 1px solid var(--line);
         border-radius: 20px;
@@ -162,7 +162,7 @@
 
       .text-button:hover { color: var(--green-dark); text-decoration: underline; }
 
-      .table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+      .table-scroll { overflow-x: clip; border-top: 1px solid var(--line); }
       table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; }
       th, td { padding: 13px 15px; border-bottom: 1px solid #eeebe3; }
       th { background: #fbfaf6; color: var(--muted); font-size: 15px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
@@ -235,6 +235,16 @@
       .total-cell { text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
       .status { min-height: 19px; margin: 12px 2px 0; color: var(--muted); font-size: 11px; }
 
+      @media (max-width: 900px) {
+        table { min-width: 0; table-layout: fixed; }
+        th, td { padding: 10px 6px; }
+        .round-heading { width: 15%; min-width: 0; }
+        .player-heading { width: 15%; min-width: 0; }
+        .dealer-heading { width: 22%; min-width: 0; }
+        .score-input { width: min(100%, 76px); padding: 0 4px; }
+        .dealer-select { max-width: none; padding: 0 3px; }
+      }
+
       @media (max-width: 700px) {
         .page { width: min(100% - 28px, 560px); padding-top: 22px; }
         .topbar { align-items: flex-start; }
@@ -245,7 +255,6 @@
         .scorecard-header { padding: 20px 18px 16px; }
         .section-heading { align-items: flex-start; }
         h2 { font-size: 20px; }
-        .table-scroll { max-height: 100vh; overflow-y: auto; overscroll-behavior: contain; }
         th:first-child, td:first-child { padding-left: 18px; }
         th:last-child, td:last-child { padding-right: 18px; }
       }
